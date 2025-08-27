@@ -9,141 +9,150 @@
   <link rel="stylesheet" href="./style.css">
   </head>
   <body><h1 id="ijbm">Yunzzh的歌單</h1><div id="search-container"><span id="search-icon">🔍</span><input type="text" id="search-input" placeholder="搜尋歌名、歌手..."/></div><div id="container"><div id="sidebar"><div id="menu"></div></div><div id="main"><div id="sort-container"><select type="text" id="sort-select"><option value="default">預設</option><option value="recent">最近新增</option><option value="alpha">依照字母</option></select></div><div __nc="" title="" id="song-grid"></div></div></div><script>
-        const songs = [
-            { title: "Shape of You", language: "英文", artist: "Ed Sheeran", gender: "男生", image: "https://placehold.co/100x100?text=Shape+of+You", addedDate: "2023-01-15" },
-            { title: "Lemon", language: "日文", artist: "米津玄師", gender: "男生", image: "https://placehold.co/100x100?text=Lemon", addedDate: "2023-02-20" },
-            { title: "月亮代表我的心", language: "中文", artist: "鄧麗君", gender: "女生", image: "https://placehold.co/100x100?text=月亮代表我的心", addedDate: "2023-03-10" },
-            { title: "Bad Guy", language: "英文", artist: "Billie Eilish", gender: "女生", image: "https://placehold.co/100x100?text=Bad+Guy", addedDate: "2023-04-05" },
-            { title: "Lemon Tree", language: "英文", artist: "Fools Garden", gender: "團體", image: "https://placehold.co/100x100?text=Lemon+Tree", addedDate: "2023-05-12" },
-            { title: "稻香", language: "中文", artist: "周杰倫", gender: "男生", image: "https://placehold.co/100x100?text=稻香", addedDate: "2023-06-18" },
-        ];
+    const songs = [
+        { title: "Shape of You", language: "英文", artist: "Ed Sheeran", gender: "男生", image: "https://placehold.co/100x100?text=Shape+of+You", addedDate: "2023-01-15" },
+        { title: "Lemon", language: "日文", artist: "米津玄師", gender: "男生", image: "https://placehold.co/100x100?text=Lemon", addedDate: "2023-02-20" },
+        { title: "月亮代表我的心", language: "中文", artist: "鄧麗君", gender: "女生", image: "https://placehold.co/100x100?text=月亮代表我的心", addedDate: "2023-03-10" },
+        { title: "Bad Guy", language: "英文", artist: "Billie Eilish", gender: "女生", image: "https://placehold.co/100x100?text=Bad+Guy", addedDate: "2023-04-05" },
+        { title: "Lemon Tree", language: "英文", artist: "Fools Garden", gender: "團體", image: "https://placehold.co/100x100?text=Lemon+Tree", addedDate: "2023-05-12" },
+        { title: "稻香", language: "中文", artist: "周杰倫", gender: "男生", image: "https://placehold.co/100x100?text=稻香", addedDate: "2023-06-18" },
+    ];
 
-        let currentFilter = { category: '', language: '', gender: '', artist: '' };
+    let currentFilter = { category: '', language: '', gender: '', artist: '' };
 
-        const languages = ['中文', '日文', '英文'];
-        const genders = ['女生', '男生', '團體'];
+    const languages = ['中文', '日文', '英文'];
+    const genders = ['女生', '男生', '團體'];
 
-        function getArtistsForLangAndGender(lang, gen) {
-            const artists = new Set();
-            songs.forEach(song => {
-                if (song.language === lang && song.gender === gen) {
-                    artists.add(song.artist);
-                }
-            });
-            return Array.from(artists);
-        }
-
-        const menu = document.getElementById('menu');
-        const menuUl = document.createElement('ul');
-
-        const allLi = document.createElement('li');
-        allLi.textContent = '所有歌曲';
-        allLi.addEventListener('click', () => {
-            currentFilter = { category: 'all', language: '', gender: '', artist: '' };
-            filterAndDisplaySongs();
+    function getArtistsForLangAndGender(lang, gen) {
+        const artists = new Set();
+        songs.forEach(song => {
+            if (song.language === lang && song.gender === gen) {
+                artists.add(song.artist);
+            }
         });
-        menuUl.appendChild(allLi);
+        return Array.from(artists);
+    }
 
-        const recentLi = document.createElement('li');
-        recentLi.textContent = '最近新增';
-        recentLi.addEventListener('click', () => {
-            currentFilter = { category: 'recent', language: '', gender: '', artist: '' };
-            document.getElementById('sort-select').value = 'recent';
+    const menu = document.getElementById('menu');
+    const menuUl = document.createElement('ul');
+
+    // 所有歌曲
+    const allLi = document.createElement('li');
+    allLi.textContent = '所有歌曲';
+    allLi.addEventListener('click', () => {
+        currentFilter = { category: 'all', language: '', gender: '', artist: '' };
+        filterAndDisplaySongs();
+    });
+    menuUl.appendChild(allLi);
+
+    // 最近新增
+    const recentLi = document.createElement('li');
+    recentLi.textContent = '最近新增';
+    recentLi.addEventListener('click', () => {
+        currentFilter = { category: 'recent', language: '', gender: '', artist: '' };
+        document.getElementById('sort-select').value = 'recent';
+        filterAndDisplaySongs();
+    });
+    menuUl.appendChild(recentLi);
+
+    // 語言 → 性別 → 歌手
+    languages.forEach(lang => {
+        const langLi = document.createElement('li');
+        langLi.textContent = lang;
+        langLi.addEventListener('click', (e) => {
+            toggleSubmenu(langLi);
+            currentFilter = { category: '', language: lang, gender: '', artist: '' };
             filterAndDisplaySongs();
+            e.stopPropagation();
         });
-        menuUl.appendChild(recentLi);
 
-        languages.forEach(lang => {
-            const langLi = document.createElement('li');
-            langLi.textContent = lang;
-            langLi.addEventListener('click', (e) => {
-                toggleSubmenu(langLi);
+        const genderUl = document.createElement('ul');
+        genders.forEach(gen => {
+            const genLi = document.createElement('li');
+            genLi.textContent = gen;
+            genLi.addEventListener('click', (e) => {
+                toggleSubmenu(genLi);
+                currentFilter = { category: '', language: lang, gender: gen, artist: '' };
+                filterAndDisplaySongs();
                 e.stopPropagation();
             });
 
-            const genderUl = document.createElement('ul');
-            genders.forEach(gen => {
-                const genLi = document.createElement('li');
-                genLi.textContent = gen;
-                genLi.addEventListener('click', (e) => {
-                    toggleSubmenu(genLi);
-                    e.stopPropagation();
+            const artistUl = document.createElement('ul');
+            const artists = getArtistsForLangAndGender(lang, gen);
+            artists.forEach(art => {
+                const artLi = document.createElement('li');
+                artLi.textContent = art;
+                artLi.addEventListener('click', (e) => {
+                    currentFilter = { category: '', language: lang, gender: gen, artist: art };
+                    filterAndDisplaySongs();
+                    e.stopPropagation(); // 防止關掉子選單
                 });
-
-                const artistUl = document.createElement('ul');
-                const artists = getArtistsForLangAndGender(lang, gen);
-                artists.forEach(art => {
-                    const artLi = document.createElement('li');
-                    artLi.textContent = art;
-                    artLi.addEventListener('click', () => {
-                        currentFilter = { category: '', language: lang, gender: gen, artist: art };
-                        filterAndDisplaySongs();
-                    });
-                    artistUl.appendChild(artLi);
-                });
-
-                genLi.appendChild(artistUl);
-                genderUl.appendChild(genLi);
+                artistUl.appendChild(artLi);
             });
 
-            langLi.appendChild(genderUl);
-            menuUl.appendChild(langLi);
+            genLi.appendChild(artistUl);
+            genderUl.appendChild(genLi);
         });
 
-        menu.appendChild(menuUl);
+        langLi.appendChild(genderUl);
+        menuUl.appendChild(langLi);
+    });
 
-        function toggleSubmenu(li) {
-            li.classList.toggle('active');
-        }
+    menu.appendChild(menuUl);
 
-        const songGrid = document.getElementById('song-grid');
-        function displaySongs(filteredSongs) {
-            songGrid.innerHTML = '';
-            filteredSongs.forEach(song => {
-                const card = document.createElement('div');
-                card.className = 'song-card';
-                card.innerHTML = `
-                    <img src="${song.image}" alt="${song.title}">
-                    <div class="song-info">
-                        <p class="title">${song.title}</p>
-                        <p class="artist">${song.artist}</p>
-                    </div>
-                `;
-                songGrid.appendChild(card);
-            });
-        }
+    function toggleSubmenu(li) {
+        li.classList.toggle('active');
+    }
 
-        function filterAndDisplaySongs() {
-            const search = document.getElementById('search-input').value.toLowerCase();
-            let filtered = songs.filter(song => {
-                if (currentFilter.category === 'all' || currentFilter.category === 'recent') {
-                    return true;
-                }
-                return (
-                    (!currentFilter.language || song.language === currentFilter.language) &&
-                    (!currentFilter.gender || song.gender === currentFilter.gender) &&
-                    (!currentFilter.artist || song.artist === currentFilter.artist)
-                );
-            });
+    const songGrid = document.getElementById('song-grid');
+    function displaySongs(filteredSongs) {
+        songGrid.innerHTML = '';
+        filteredSongs.forEach(song => {
+            const card = document.createElement('div');
+            card.className = 'song-card';
+            card.innerHTML = `
+                <img src="${song.image}" alt="${song.title}">
+                <div class="song-info">
+                    <p class="title">${song.title}</p>
+                    <p class="artist">${song.artist}</p>
+                </div>
+            `;
+            songGrid.appendChild(card);
+        });
+    }
 
-            filtered = filtered.filter(song => 
-                song.title.toLowerCase().includes(search) ||
-                song.artist.toLowerCase().includes(search)
-            );
-
-            const sort = document.getElementById('sort-select').value;
-            if (sort === 'recent') {
-                filtered.sort((a, b) => new Date(b.addedDate) - new Date(a.addedDate));
-            } else if (sort === 'alpha') {
-                filtered.sort((a, b) => a.title.localeCompare(b.title));
+    function filterAndDisplaySongs() {
+        const search = document.getElementById('search-input').value.toLowerCase();
+        let filtered = songs.filter(song => {
+            if (currentFilter.category === 'all' || currentFilter.category === 'recent') {
+                return true;
             }
+            return (
+                (!currentFilter.language || song.language === currentFilter.language) &&
+                (!currentFilter.gender || song.gender === currentFilter.gender) &&
+                (!currentFilter.artist || song.artist === currentFilter.artist)
+            );
+        });
 
-            displaySongs(filtered);
+        filtered = filtered.filter(song => 
+            song.title.toLowerCase().includes(search) ||
+            song.artist.toLowerCase().includes(search)
+        );
+
+        const sort = document.getElementById('sort-select').value;
+        if (sort === 'recent') {
+            filtered.sort((a, b) => new Date(b.addedDate) - new Date(a.addedDate));
+        } else if (sort === 'alpha') {
+            filtered.sort((a, b) => a.title.localeCompare(b.title));
         }
 
-        filterAndDisplaySongs();
+        displaySongs(filtered);
+    }
 
-        document.getElementById('search-input').addEventListener('input', filterAndDisplaySongs);
-        document.getElementById('sort-select').addEventListener('change', filterAndDisplaySongs);
+    filterAndDisplaySongs();
+
+    document.getElementById('search-input').addEventListener('input', filterAndDisplaySongs);
+    document.getElementById('sort-select').addEventListener('change', filterAndDisplaySongs);
+
     </script></body>
 </html>
